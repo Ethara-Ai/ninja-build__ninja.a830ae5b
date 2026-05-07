@@ -48,11 +48,11 @@ struct AnsiColorSequenceIterator {
   size_t SequenceEnd() const { return cur_end_; }
 
   // Size of the current sequence in characters.
-  size_t SequenceSize() const { return cur_end_ - cur_start_; }
+  size_t SequenceSize() const { return cur_end_ - cur_start_ + 1; }
 
   // Returns true if |input_index| belongs to the current sequence.
   bool SequenceContains(size_t input_index) const {
-    return (input_index >= cur_start_ && input_index < cur_end_);
+    return (input_index >= cur_start_ && input_index <= cur_end_);
   }
 
   // Find the next sequence, if any, from the input.
