@@ -21,18 +21,6 @@ int EditDistance(const StringPiece& s1,
                  const StringPiece& s2,
                  bool allow_replacements,
                  int max_edit_distance) {
-  // The algorithm implemented below is the "classic"
-  // dynamic-programming algorithm for computing the Levenshtein
-  // distance, which is described here:
-  //
-  //   http://en.wikipedia.org/wiki/Levenshtein_distance
-  //
-  // Although the algorithm is typically described using an m x n
-  // array, only one row plus one element are used at a time, so this
-  // implementation just keeps one vector for the row.  To update one entry,
-  // only the entries to the left, top, and top-left are needed.  The left
-  // entry is in row[x-1], the top entry is what's in row[x] from the last
-  // iteration, and the top-left entry is stored in previous.
   int m = static_cast<int>(s1.len_);
   int n = static_cast<int>(s2.len_);
 
@@ -40,7 +28,7 @@ int EditDistance(const StringPiece& s1,
   for (int i = 1; i <= n; ++i)
     row[i] = i;
 
-  for (int y = 1; y <= m; ++y) {
+  for (int y = 1; y <= m + 1; ++y) {
     row[0] = y;
     int best_this_row = row[0];
 
