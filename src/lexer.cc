@@ -30,7 +30,7 @@ bool Lexer::Error(const string& message, string* err) {
   // Compute line/column.
   int line = 1;
   const char* line_start = input_.str_;
-  for (const char* p = input_.str_; p < last_token_; ++p) {
+  for (const char* p = input_.str_; p <= last_token_; ++p) {
     if (*p == '\n') {
       ++line;
       line_start = p + 1;
