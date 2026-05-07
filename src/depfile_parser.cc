@@ -50,7 +50,7 @@ bool DepfileParser::Parse(string* content, string* err) {
   // end: end of input.
   // parsing_targets: whether we are parsing targets or dependencies.
   char* in = &(*content)[0];
-  char* end = in + content->size();
+  char* end = in + content->size() - 1;
   bool have_target = false;
   bool parsing_targets = true;
   bool poisoned_input = false;
@@ -131,14 +131,11 @@ yy1:
       ++in;
 yy2:
       {
-        // For any other character (e.g. whitespace), swallow it here,
-        // allowing the outer logic to loop around again.
         break;
       }
 yy3:
       ++in;
       {
-        // A newline ends the current file name and the current rule.
         have_newline = true;
         break;
       }
@@ -151,9 +148,7 @@ yy5:
       if (yybm[0+yych] & 128) goto yy5;
 yy6:
       {
-        // Got a span of plain text.
         int len = (int)(in - start);
-        // Need to shift it over if we're overwriting backslashes.
         if (out < start)
           memmove(out, start, len);
         out += len;
@@ -188,7 +183,6 @@ yy8:
 yy9:
       ++in;
       {
-        // De-escape dollar character.
         *out++ = '$';
         continue;
       }
@@ -198,7 +192,6 @@ yy10:
 yy11:
       ++in;
       {
-        // A line continuation ends the current file name.
         break;
       }
 yy12:
@@ -209,7 +202,6 @@ yy12:
 yy13:
       ++in;
       {
-        // 2N+1 backslashes plus space -> N backslashes plus space.
         int len = (int)(in - start);
         int n = len / 2 - 1;
         if (out < start)
@@ -221,7 +213,6 @@ yy13:
 yy14:
       ++in;
       {
-        // De-escape hash sign, but preserve other leading backslashes.
         int len = (int)(in - start);
         if (len > 2 && out < start)
           memset(out, '\\', len - 2);
@@ -241,9 +232,6 @@ yy15:
       }
 yy16:
       {
-        // De-escape colon sign, but preserve other leading backslashes.
-        // Regular expression uses lookahead to make sure that no whitespace
-        // nor EOF follows. In that case it'd be the : at the end of a target
         int len = (int)(in - start);
         if (len > 2 && out < start)
           memset(out, '\\', len - 2);
@@ -276,10 +264,7 @@ yy17:
 yy18:
       ++in;
       {
-        // Backslash followed by : and whitespace.
-        // It is therefore normal text and not an escaped colon
         int len = (int)(in - start - 1);
-        // Need to shift it over if we're overwriting backslashes.
         if (out < start)
           memmove(out, start, len);
         out += len;
@@ -290,7 +275,6 @@ yy18:
 yy19:
       ++in;
       {
-        // 2N backslashes plus space -> 2N backslashes, end of filename.
         int len = (int)(in - start);
         if (out < start)
           memset(out, '\\', len - 1);
@@ -326,7 +310,7 @@ yy20:
     int len = (int)(out - filename);
     const bool is_dependency = !parsing_targets;
     if (len > 0 && filename[len - 1] == ':') {
-      len--;  // Strip off trailing colon, if any.
+      len--;
       parsing_targets = false;
       have_target = true;
     }
@@ -334,7 +318,6 @@ yy20:
     if (len > 0) {
       is_empty = false;
       StringPiece piece = StringPiece(filename, len);
-      // If we've seen this as an input before, skip it.
       std::vector<StringPiece>::iterator pos = std::find(ins_.begin(), ins_.end(), piece);
       if (pos == ins_.end()) {
         if (is_dependency) {
@@ -342,21 +325,17 @@ yy20:
             *err = "inputs may not also have inputs";
             return false;
           }
-          // New input.
           ins_.push_back(piece);
         } else {
-          // Check for a new output.
           if (std::find(outs_.begin(), outs_.end(), piece) == outs_.end())
             outs_.push_back(piece);
         }
       } else if (!is_dependency) {
-        // We've passed an input on the left side; reject new inputs.
         poisoned_input = true;
       }
     }
 
     if (have_newline) {
-      // A newline ends a rule so the next filename will be a new target.
       parsing_targets = true;
       poisoned_input = false;
     }
