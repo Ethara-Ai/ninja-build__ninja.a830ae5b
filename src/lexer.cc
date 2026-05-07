@@ -510,8 +510,7 @@ yy59:
 yy60:
 	yych = *(q = ++p);
 	if (yych == '\n') goto yy61;
-	if (yych == '\r') goto yy62;
-	goto yy58;
+	goto yy62;
 yy61:
 	++p;
 	{ continue; }
