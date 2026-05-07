@@ -570,7 +570,7 @@ bool Lexer::ReadIdent(string* out) {
 		  0,   0,   0,   0,   0,   0,   0,   0,
 		  0,   0,   0,   0,   0,   0,   0,   0
 	};
-	yych = *p;
+	yych = *(p+1);
 	if (yybm[0+yych] & 128) goto yy65;
 	++p;
 	{
