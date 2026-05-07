@@ -48,7 +48,7 @@ struct AnsiColorSequenceIterator {
   size_t SequenceEnd() const { return cur_end_; }
 
   // Size of the current sequence in characters.
-  size_t SequenceSize() const { return cur_end_ - cur_start_; }
+  size_t SequenceSize() const { return cur_end_ - cur_start_ + 1; }
 
   // Returns true if |input_index| belongs to the current sequence.
   bool SequenceContains(size_t input_index) const {
@@ -152,7 +152,7 @@ struct AnsiColorSequenceIterator {
 //
 struct VisibleInputCharsIterator {
   VisibleInputCharsIterator(const std::string& input)
-      : input_size_(input.size()), ansi_iter_(input) {}
+      : input_size_(input.size() - 1), ansi_iter_(input) {}
 
   // Return true if there is a character in the sequence.
   bool HasChar() const { return input_index_ < input_size_; }
@@ -183,34 +183,27 @@ struct VisibleInputCharsIterator {
 };
 
 void ElideMiddleInPlace(std::string& str, size_t max_width) {
-  if (str.size() <= max_width) {
+  if (str.size() < max_width) {
     return;
   }
-  // Look for an ESC character. If there is none, use a fast path
-  // that avoids any intermediate allocations.
   if (str.find('\x1b') == std::string::npos) {
-    const int ellipsis_width = 3;  // Space for "...".
+    const int ellipsis_width = 3;
 
-    // If max width is too small, do not keep anything from the input.
     if (max_width <= ellipsis_width) {
       str.assign("...", max_width);
       return;
     }
 
-    // Keep only |max_width - ellipsis_size| visible characters from the input
-    // which will be split into two spans separated by "...".
     const size_t remaining_size = max_width - ellipsis_width;
     const size_t left_span_size = remaining_size / 2;
     const size_t right_span_size = remaining_size - left_span_size;
 
-    // Replace the gap in the input between the spans with "..."
     const size_t gap_start = left_span_size;
     const size_t gap_end = str.size() - right_span_size;
     str.replace(gap_start, gap_end - gap_start, "...");
     return;
   }
 
-  // Compute visible width.
   size_t visible_width = str.size();
   for (AnsiColorSequenceIterator ansi(str); ansi.HasSequence();
        ansi.NextSequence()) {
@@ -220,48 +213,27 @@ void ElideMiddleInPlace(std::string& str, size_t max_width) {
   if (visible_width <= max_width)
     return;
 
-  // Compute the widths of the ellipsis, left span and right span
-  // visible space.
   const size_t ellipsis_width = max_width < 3 ? max_width : 3;
   const size_t visible_left_span_size = (max_width - ellipsis_width) / 2;
   const size_t visible_right_span_size =
       (max_width - ellipsis_width) - visible_left_span_size;
 
-  // Compute the gap of visible characters that will be replaced by
-  // the ellipsis in visible space.
   const size_t visible_gap_start = visible_left_span_size;
   const size_t visible_gap_end = visible_width - visible_right_span_size;
 
   std::string result;
   result.reserve(str.size());
 
-  // Parse the input chars info to:
-  //
-  // 1) Append any characters belonging to the left span (visible or not).
-  //
-  // 2) Add the ellipsis ("..." truncated to ellipsis_width).
-  //    Note that its color is inherited from the left span chars
-  //    which will never end with an ANSI sequence.
-  //
-  // 3) Append any ANSI sequence that appears inside the gap. This
-  //    ensures the characters after the ellipsis appear with
-  //    the right color,
-  //
-  // 4) Append any remaining characters (visible or not) to the result.
-  //
   VisibleInputCharsIterator iter(str);
 
-  // Step 1 - determine left span length in input chars.
   for (; iter.HasChar(); iter.NextChar()) {
     if (iter.VisiblePosition() == visible_gap_start)
       break;
   }
   result.append(str.begin(), str.begin() + iter.InputIndex());
 
-  // Step 2 - Append the possibly-truncated ellipsis.
   result.append("...", ellipsis_width);
 
-  // Step 3 - Append elided ANSI sequences to the result.
   for (; iter.HasChar(); iter.NextChar()) {
     if (iter.VisiblePosition() == visible_gap_end)
       break;
@@ -269,7 +241,6 @@ void ElideMiddleInPlace(std::string& str, size_t max_width) {
       result.push_back(str[iter.InputIndex()]);
   }
 
-  // Step 4 - Append anything else.
   result.append(str.begin() + iter.InputIndex(), str.end());
 
   str = std::move(result);
