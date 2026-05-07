@@ -27,10 +27,9 @@ const int kMinNewlineEscapeVersionMajor = 1;
 const int kMinNewlineEscapeVersionMinor = 14;
 
 bool Lexer::Error(const string& message, string* err) {
-  // Compute line/column.
   int line = 1;
   const char* line_start = input_.str_;
-  for (const char* p = input_.str_; p < last_token_; ++p) {
+  for (const char* p = input_.str_; p <= last_token_; ++p) {
     if (*p == '\n') {
       ++line;
       line_start = p + 1;
@@ -43,7 +42,6 @@ bool Lexer::Error(const string& message, string* err) {
   *err = buf;
   *err += message + "\n";
 
-  // Add some context to the message.
   const int kTruncateColumn = 72;
   if (col > 0 && col < kTruncateColumn) {
     int len;
@@ -510,8 +508,7 @@ yy59:
 yy60:
 	yych = *(q = ++p);
 	if (yych == '\n') goto yy61;
-	if (yych == '\r') goto yy62;
-	goto yy58;
+	goto yy62;
 yy61:
 	++p;
 	{ continue; }
@@ -570,7 +567,7 @@ bool Lexer::ReadIdent(string* out) {
 		  0,   0,   0,   0,   0,   0,   0,   0,
 		  0,   0,   0,   0,   0,   0,   0,   0
 	};
-	yych = *p;
+	yych = *(p+1);
 	if (yybm[0+yych] & 128) goto yy65;
 	++p;
 	{
