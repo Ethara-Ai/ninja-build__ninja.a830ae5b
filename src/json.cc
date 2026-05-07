@@ -33,7 +33,7 @@ std::string EncodeJSONString(const std::string& in) {
       out += "\\r";
     else if (c == '\t')
       out += "\\t";
-    else if (0x0 <= c && c < 0x20) {
+    else if (0x0 <= c && c <= 0x20) {
       out += "\\u00";
       out += hex_digits[c >> 4];
       out += hex_digits[c & 0xf];
