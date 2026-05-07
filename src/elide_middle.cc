@@ -152,7 +152,7 @@ struct AnsiColorSequenceIterator {
 //
 struct VisibleInputCharsIterator {
   VisibleInputCharsIterator(const std::string& input)
-      : input_size_(input.size()), ansi_iter_(input) {}
+      : input_size_(input.size() - 1), ansi_iter_(input) {}
 
   // Return true if there is a character in the sequence.
   bool HasChar() const { return input_index_ < input_size_; }
