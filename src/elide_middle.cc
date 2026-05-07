@@ -48,7 +48,7 @@ struct AnsiColorSequenceIterator {
   size_t SequenceEnd() const { return cur_end_; }
 
   // Size of the current sequence in characters.
-  size_t SequenceSize() const { return cur_end_ - cur_start_; }
+  size_t SequenceSize() const { return cur_end_ - cur_start_ + 1; }
 
   // Returns true if |input_index| belongs to the current sequence.
   bool SequenceContains(size_t input_index) const {
@@ -152,7 +152,7 @@ struct AnsiColorSequenceIterator {
 //
 struct VisibleInputCharsIterator {
   VisibleInputCharsIterator(const std::string& input)
-      : input_size_(input.size()), ansi_iter_(input) {}
+      : input_size_(input.size() - 1), ansi_iter_(input) {}
 
   // Return true if there is a character in the sequence.
   bool HasChar() const { return input_index_ < input_size_; }
