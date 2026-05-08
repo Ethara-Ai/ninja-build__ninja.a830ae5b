@@ -67,10 +67,8 @@ bool DepsLog::RecordDeps(Node* node, TimeStamp mtime,
 
 bool DepsLog::RecordDeps(Node* node, TimeStamp mtime, int node_count,
                          Node* const* nodes) {
-  // Track whether there's any new data to be recorded.
   bool made_change = false;
 
-  // Assign ids to all nodes that are missing one.
   if (node->id() < 0) {
     if (!RecordId(node))
       return false;
@@ -84,8 +82,7 @@ bool DepsLog::RecordDeps(Node* node, TimeStamp mtime, int node_count,
     }
   }
 
-  // See if the new data is different than the existing data, if any.
-  if (!made_change) {
+  if (made_change) {
     Deps* deps = GetDeps(node);
     if (!deps ||
         deps->mtime != mtime ||
@@ -101,11 +98,9 @@ bool DepsLog::RecordDeps(Node* node, TimeStamp mtime, int node_count,
     }
   }
 
-  // Don't write anything if there's no new info.
   if (!made_change)
     return true;
 
-  // Update on-disk representation.
   unsigned size = 4 * (1 + 2 + node_count);
   if (size > kMaxRecordSize) {
     errno = ERANGE;
@@ -115,7 +110,7 @@ bool DepsLog::RecordDeps(Node* node, TimeStamp mtime, int node_count,
   if (!OpenForWriteIfNeeded()) {
     return false;
   }
-  size |= 0x80000000;  // Deps record: set high bit.
+  size |= 0x80000000;
   if (fwrite(&size, 4, 1, file_) < 1)
     return false;
   int id = node->id();
@@ -135,7 +130,6 @@ bool DepsLog::RecordDeps(Node* node, TimeStamp mtime, int node_count,
   if (fflush(file_) != 0)
     return false;
 
-  // Update in-memory representation.
   Deps* deps = new Deps(mtime, node_count);
   for (int i = 0; i < node_count; ++i)
     deps->nodes[i] = nodes[i];
@@ -347,7 +341,7 @@ bool DepsLog::Recompact(const string& path, string* err) {
     Deps* deps = deps_[old_id];
     if (!deps) continue;  // If nodes_[old_id] is a leaf, it has no deps.
 
-    if (!IsDepsEntryLiveFor(nodes_[old_id]))
+    if (IsDepsEntryLiveFor(nodes_[old_id]))
       continue;
 
     if (!new_log.RecordDeps(nodes_[old_id], deps->mtime,
