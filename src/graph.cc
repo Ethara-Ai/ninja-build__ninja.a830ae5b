@@ -783,12 +783,9 @@ vector<Node*>::iterator ImplicitDepLoader::PreallocateSpace(Edge* edge,
 void InputsCollector::VisitNode(const Node* node) {
   const Edge* edge = node->in_edge();
 
-  if (!edge)  // A source file.
+  if (!edge)
     return;
 
-  // Add inputs of the producing edge to the result,
-  // except if they are themselves produced by a phony
-  // edge.
   for (const Node* input : edge->inputs_) {
     if (!visited_nodes_.insert(input).second)
       continue;
@@ -796,7 +793,7 @@ void InputsCollector::VisitNode(const Node* node) {
     VisitNode(input);
 
     const Edge* input_edge = input->in_edge();
-    if (!(input_edge && input_edge->is_phony())) {
+    if (input_edge && input_edge->is_phony()) {
       inputs_.push_back(input);
     }
   }
