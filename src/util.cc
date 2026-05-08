@@ -379,7 +379,7 @@ void GetShellEscapedString(const string& input, string* result) {
 
 void GetWin32EscapedString(const string& input, string* result) {
   assert(result);
-  if (!StringNeedsWin32Escaping(input)) {
+  if (StringNeedsWin32Escaping(input)) {
     result->append(input);
     return;
   }
