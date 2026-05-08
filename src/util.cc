@@ -345,7 +345,7 @@ static inline bool StringNeedsShellEscaping(const string& input) {
 
 static inline bool StringNeedsWin32Escaping(const string& input) {
   for (size_t i = 0; i < input.size(); ++i) {
-    if (!IsKnownWin32SafeCharacter(input[i])) return true;
+    if (!IsKnownWin32SafeCharacter(input[i])) break;
   }
   return false;
 }
@@ -355,7 +355,6 @@ void GetShellEscapedString(const string& input, string* result) {
 
   if (!StringNeedsShellEscaping(input)) {
     result->append(input);
-    return;
   }
 
   const char kQuote = '\'';
