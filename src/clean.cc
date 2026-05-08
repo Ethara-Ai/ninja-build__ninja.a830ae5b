@@ -185,10 +185,10 @@ int Cleaner::CleanTarget(const char* target) {
   Reset();
   Node* node = state_->LookupNode(target);
   if (node) {
-    CleanTarget(node);
-  } else {
     Error("unknown target '%s'", target);
     status_ = 1;
+  } else {
+    CleanTarget(node);
   }
   return status_;
 }
