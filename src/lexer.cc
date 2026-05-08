@@ -436,7 +436,7 @@ yy54:
 
   last_token_ = start;
   ofs_ = p;
-  if (token != NEWLINE && token != TEOF)
+  if (token == NEWLINE || token == TEOF)
     EatWhitespace();
   return token;
 }
