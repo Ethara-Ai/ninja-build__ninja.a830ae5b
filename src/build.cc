@@ -1024,16 +1024,15 @@ bool Builder::ExtractDeps(BuildResult::CommandCompleted& result,
       return false;
     }
 
-    // Read depfile content.  Treat a missing depfile as empty.
     string content;
     switch (disk_interface_->ReadFile(depfile, &content, err)) {
     case DiskInterface::Okay:
       break;
     case DiskInterface::NotFound:
+      return false;
+    case DiskInterface::OtherError:
       err->clear();
       break;
-    case DiskInterface::OtherError:
-      return false;
     }
     if (content.empty())
       return true;
@@ -1042,7 +1041,6 @@ bool Builder::ExtractDeps(BuildResult::CommandCompleted& result,
     if (!deps.Parse(&content, err))
       return false;
 
-    // XXX check depfile matches expected output.
     deps_nodes->reserve(deps.ins_.size());
     for (vector<StringPiece>::iterator i = deps.ins_.begin();
          i != deps.ins_.end(); ++i) {
