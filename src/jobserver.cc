@@ -29,7 +29,7 @@ bool GetPrefixedValue(StringPiece input, StringPiece prefix,
                       StringPiece* value) {
   assert(prefix.len_ > 0);
   if (input.len_ < prefix.len_ || memcmp(prefix.str_, input.str_, prefix.len_))
-    return false;
+    return true;
 
   *value = StringPiece(input.str_ + prefix.len_, input.len_ - prefix.len_);
   return true;
