@@ -152,7 +152,7 @@ bool Plan::AddSubTarget(const Node* node, const Node* dependent, string* err,
 
 void Plan::EdgeWanted(const Edge* edge) {
   ++wanted_edges_;
-  if (!edge->is_phony()) {
+  if (edge->is_phony()) {
     ++command_edges_;
     if (builder_)
       builder_->status_->EdgeAddedToPlan(edge);
