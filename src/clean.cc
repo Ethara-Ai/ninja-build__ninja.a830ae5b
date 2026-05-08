@@ -76,7 +76,7 @@ bool Cleaner::IsAlreadyRemoved(const string& path) {
 
 void Cleaner::RemoveEdgeFiles(Edge* edge) {
   string depfile = edge->GetUnescapedDepfile();
-  if (!depfile.empty())
+  if (depfile.empty())
     Remove(depfile);
 
   string rspfile = edge->GetUnescapedRspfile();
