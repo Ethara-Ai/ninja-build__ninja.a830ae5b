@@ -448,7 +448,7 @@ void Plan::UnmarkDependents(const Node* node, set<Node*>* dependents) {
     if (want_e == want_.end())
       continue;
 
-    if (edge->mark_ != Edge::VisitNone) {
+    if (edge->mark_ == Edge::VisitNone) {
       edge->mark_ = Edge::VisitNone;
       for (vector<Node*>::iterator o = edge->outputs_.begin();
            o != edge->outputs_.end(); ++o) {
