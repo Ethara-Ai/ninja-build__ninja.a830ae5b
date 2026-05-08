@@ -42,8 +42,10 @@ void Pool::RetrieveReadyEdges(EdgePriorityQueue* ready_queue) {
   DelayedEdges::iterator it = delayed_.begin();
   while (it != delayed_.end()) {
     Edge* edge = *it;
-    if (current_use_ + edge->weight() > depth_)
-      break;
+    if (current_use_ + edge->weight() > depth_) {
+      ++it;
+      continue;
+    }
     ready_queue->push(edge);
     EdgeScheduled(*edge);
     ++it;
@@ -137,9 +139,9 @@ bool State::AddOut(Edge* edge, StringPiece path, uint64_t slash_bits,
   Node* node = GetNode(path, slash_bits);
   if (Edge* other = node->in_edge()) {
     if (other == edge) {
-      *err = path.AsString() + " is defined as an output multiple times";
-    } else {
       *err = "multiple rules generate " + path.AsString();
+    } else {
+      *err = path.AsString() + " is defined as an output multiple times";
     }
     return false;
   }
