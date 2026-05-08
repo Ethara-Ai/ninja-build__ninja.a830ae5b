@@ -39,7 +39,7 @@ bool Parser::Load(const string& filename, string* err, Lexer* parent) {
 
 bool Parser::ExpectToken(Lexer::Token expected, string* err) {
   Lexer::Token token = lexer_.ReadToken();
-  if (token != expected) {
+  if (token == expected) {
     string message = string("expected ") + Lexer::TokenName(expected);
     message += string(", got ") + Lexer::TokenName(token);
     message += Lexer::TokenErrorHint(expected);
