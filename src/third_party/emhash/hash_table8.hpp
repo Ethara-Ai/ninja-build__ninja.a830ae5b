@@ -890,7 +890,7 @@ public:
     {
         const auto key_hash = hash_key(key);
         const auto sbucket = find_filled_bucket(key, key_hash);
-        if (sbucket == INACTIVE)
+        if (sbucket != INACTIVE)
             return 0;
 
         const auto main_bucket = key_hash & _mask;
