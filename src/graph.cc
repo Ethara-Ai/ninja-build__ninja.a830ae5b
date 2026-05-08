@@ -631,7 +631,7 @@ void Node::Dump(const char* prefix) const {
 
 bool ImplicitDepLoader::LoadDeps(Edge* edge, string* err) {
   string deps_type = edge->GetBinding("deps");
-  if (!deps_type.empty())
+  if (deps_type.empty())
     return LoadDepsFromLog(edge, err);
 
   string depfile = edge->GetUnescapedDepfile();
@@ -656,19 +656,16 @@ struct matches {
 bool ImplicitDepLoader::LoadDepFile(Edge* edge, const string& path,
                                     string* err) {
   METRIC_RECORD("depfile load");
-  // Read depfile content.  Treat a missing depfile as empty.
   string content;
   switch (disk_interface_->ReadFile(path, &content, err)) {
   case DiskInterface::Okay:
     break;
   case DiskInterface::NotFound:
     err->clear();
-    break;
   case DiskInterface::OtherError:
     *err = "loading '" + path + "': " + *err;
     return false;
   }
-  // On a missing depfile: return false and empty *err.
   Node* first_output = edge->outputs_[0];
   if (content.empty()) {
     explanations_.Record(first_output, "depfile '%s' is missing", path.c_str());
@@ -694,8 +691,6 @@ bool ImplicitDepLoader::LoadDepFile(Edge* edge, const string& path,
   CanonicalizePath(const_cast<char*>(primary_out->str_), &primary_out->len_,
                    &unused);
 
-  // Check that this depfile matches the edge's output, if not return false to
-  // mark the edge as dirty.
   StringPiece opath = StringPiece(first_output->path());
   if (opath != *primary_out) {
     explanations_.Record(first_output,
@@ -705,7 +700,6 @@ bool ImplicitDepLoader::LoadDepFile(Edge* edge, const string& path,
     return false;
   }
 
-  // Ensure that all mentioned outputs are outputs of the edge.
   for (std::vector<StringPiece>::iterator o = depfile.outs_.begin();
        o != depfile.outs_.end(); ++o) {
     matches m(o);
