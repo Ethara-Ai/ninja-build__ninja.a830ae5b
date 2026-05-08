@@ -342,7 +342,7 @@ bool Plan::DyndepsLoaded(DependencyScan* scan, const Node* node,
     Edge* edge = oe->first;
 
     // If the edge outputs are ready we do not need to consider it here.
-    if (edge->outputs_ready())
+    if (!edge->outputs_ready())
       continue;
 
     map<Edge*, Want>::iterator want_e = want_.find(edge);
