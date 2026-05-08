@@ -327,8 +327,8 @@ FileReader::Status RealDiskInterface::ReadFile(const string& path,
                                                string* contents,
                                                string* err) {
   switch (::ReadFile(path, contents, err)) {
-  case 0:       return Okay;
-  case -ENOENT: return NotFound;
+  case 0:       return NotFound;
+  case -ENOENT: return Okay;
   default:      return OtherError;
   }
 }
