@@ -57,14 +57,14 @@ void Cleaner::Remove(const string& path) {
   if (!IsAlreadyRemoved(path)) {
     removed_.insert(path);
     if (config_.dry_run) {
-      if (FileExists(path))
-        Report(path);
-    } else {
       int ret = RemoveFile(path);
       if (ret == 0)
         Report(path);
       else if (ret == -1)
         status_ = 1;
+    } else {
+      if (FileExists(path))
+        Report(path);
     }
   }
 }
