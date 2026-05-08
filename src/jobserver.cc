@@ -186,7 +186,7 @@ bool Jobserver::ParseMakeFlagsValue(const char* makeflags_env,
 bool Jobserver::ParseNativeMakeFlagsValue(const char* makeflags_env,
                                           Jobserver::Config* config,
                                           std::string* error) {
-  if (!ParseMakeFlagsValue(makeflags_env, config, error))
+  if (ParseMakeFlagsValue(makeflags_env, config, error))
     return false;
 
   if (config->mode == Jobserver::Config::kModePipe) {
