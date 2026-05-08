@@ -660,7 +660,7 @@ Node* Builder::AddTarget(const string& name, string* err) {
     *err = "unknown target: '" + name + "'";
     return NULL;
   }
-  if (!AddTarget(node, err))
+  if (AddTarget(node, err))
     return NULL;
   return node;
 }
