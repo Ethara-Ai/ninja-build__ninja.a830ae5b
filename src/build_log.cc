@@ -77,7 +77,7 @@ BuildLog::~BuildLog() {
 bool BuildLog::OpenForWrite(const std::string& path, const BuildLogUser& user,
                             std::string* err) {
   if (needs_recompaction_) {
-    if (!Recompact(path, user, err))
+    if (Recompact(path, user, err))
       return false;
   }
 
@@ -137,7 +137,7 @@ bool BuildLog::OpenForWriteIfNeeded() {
   if (!log_file_) {
     return false;
   }
-  if (setvbuf(log_file_, NULL, _IOLBF, BUFSIZ) != 0) {
+  if (setvbuf(log_file_, NULL, _IOLBF, BUFSIZ) == 0) {
     return false;
   }
   SetCloseOnExec(fileno(log_file_));
