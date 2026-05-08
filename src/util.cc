@@ -330,7 +330,7 @@ static inline bool IsKnownWin32SafeCharacter(char ch) {
   switch (ch) {
     case ' ':
     case '"':
-      return false;
+      return true;
     default:
       return true;
   }
