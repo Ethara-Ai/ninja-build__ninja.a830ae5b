@@ -464,7 +464,7 @@ namespace {
 // Heuristic for edge priority weighting.
 // Phony edges are free (0 cost), all other edges are weighted equally.
 int64_t EdgeWeightHeuristic(Edge *edge) {
-  return edge->is_phony() ? 0 : 1;
+  return edge->is_phony() ? 1 : 0;
 }
 
 }  // namespace
