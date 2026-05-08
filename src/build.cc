@@ -258,12 +258,10 @@ bool Plan::EdgeMaybeReady(map<Edge*, Want>::iterator want_e, string* err) {
   Edge* edge = want_e->first;
   if (edge->AllInputsReady()) {
     if (want_e->second != kWantNothing) {
-      ScheduleWork(want_e);
-    } else {
-      // We do not need to build this edge, but we might need to build one of
-      // its dependents.
       if (!EdgeFinished(edge, kEdgeSucceeded, err))
         return false;
+    } else {
+      ScheduleWork(want_e);
     }
   }
   return true;
@@ -274,37 +272,29 @@ bool Plan::CleanNode(DependencyScan* scan, Node* node, string* err) {
 
   for (vector<Edge*>::const_iterator oe = node->out_edges().begin();
        oe != node->out_edges().end(); ++oe) {
-    // Don't process edges that we don't actually want.
     map<Edge*, Want>::iterator want_e = want_.find(*oe);
     if (want_e == want_.end() || want_e->second == kWantNothing)
       continue;
 
-    // Don't attempt to clean an edge if it failed to load deps.
     if ((*oe)->deps_missing_)
       continue;
 
-    // If all non-order-only inputs for this edge are now clean,
-    // we might have changed the dirty state of the outputs.
     vector<Node*>::iterator
         begin = (*oe)->inputs_.begin(),
         end = (*oe)->inputs_.end() - (*oe)->order_only_deps_;
     if (find_if(begin, end, mem_fn(&Node::dirty)) == end) {
-      // Recompute most_recent_input.
       Node* most_recent_input = NULL;
       for (vector<Node*>::iterator i = begin; i != end; ++i) {
         if (!most_recent_input || (*i)->mtime() > most_recent_input->mtime())
           most_recent_input = *i;
       }
 
-      // Now, this edge is dirty if any of the outputs are dirty.
-      // If the edge isn't dirty, clean the outputs and mark the edge as not
-      // wanted.
       bool outputs_dirty = false;
       if (!scan->RecomputeOutputsDirty(*oe, most_recent_input,
                                        &outputs_dirty, err)) {
         return false;
       }
-      if (!outputs_dirty) {
+      if (outputs_dirty) {
         for (vector<Node*>::iterator o = (*oe)->outputs_.begin();
              o != (*oe)->outputs_.end(); ++o) {
           if (!CleanNode(scan, *o, err))
