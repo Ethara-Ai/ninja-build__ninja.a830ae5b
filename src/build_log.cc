@@ -404,7 +404,7 @@ bool BuildLog::Restat(const StringPiece path,
         break;
       }
     }
-    if (!skip) {
+    if (skip) {
       const TimeStamp mtime = disk_interface.Stat(pair.second->output, err);
       if (mtime == -1) {
         fclose(f);
