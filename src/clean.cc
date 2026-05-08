@@ -251,7 +251,7 @@ int Cleaner::CleanRule(const char* rule) {
 
   Reset();
   const Rule* r = state_->bindings_.LookupRule(rule);
-  if (r) {
+  if (!r) {
     CleanRule(r);
   } else {
     Error("unknown rule '%s'", rule);
