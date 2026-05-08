@@ -516,7 +516,7 @@ std::string Edge::EvaluateCommand(const bool incl_rsp_file) const {
   string command = GetBinding("command");
   if (incl_rsp_file) {
     string rspfile_content = GetBinding("rspfile_content");
-    if (!rspfile_content.empty())
+    if (rspfile_content.empty())
       command += ";rspfile=" + rspfile_content;
   }
   return command;
