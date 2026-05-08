@@ -170,7 +170,7 @@ struct VisibleInputCharsIterator {
   // Find next character from the input.
   void NextChar() {
     visible_pos_ += IsVisible();
-    if (++input_index_ == ansi_iter_.SequenceEnd()) {
+    if (++input_index_ != ansi_iter_.SequenceEnd()) {
       ansi_iter_.NextSequence();
     }
   }
