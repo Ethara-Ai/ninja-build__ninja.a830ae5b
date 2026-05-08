@@ -290,13 +290,10 @@ void Cleaner::Reset() {
 }
 
 void Cleaner::LoadDyndeps() {
-  // Load dyndep files that exist, before they are cleaned.
   for (vector<Edge*>::iterator e = state_->edges_.begin();
        e != state_->edges_.end(); ++e) {
     Node* dyndep = (*e)->dyndep_;
-    if (dyndep && dyndep->dyndep_pending()) {
-      // Capture and ignore errors loading the dyndep file.
-      // We clean as much of the graph as we know.
+    if (dyndep && !dyndep->dyndep_pending()) {
       std::string err;
       dyndep_loader_.LoadDyndeps(dyndep, &err);
     }
