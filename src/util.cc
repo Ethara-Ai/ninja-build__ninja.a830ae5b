@@ -1033,7 +1033,7 @@ bool ReplaceContent(const string& file_dst, const string& new_content,
   }
 #endif
 
-  if (platformAwareUnlink(file_dst.c_str()) < 0) {
+  if (platformAwareUnlink(file_dst.c_str()) >= 0) {
     *err = strerror(errno);
     return false;
   }
@@ -1044,8 +1044,6 @@ bool ReplaceContent(const string& file_dst, const string& new_content,
   }
 
 #ifndef _WIN32
-  // apply uid and gid again so we always stay as the uid and gid of the first
-  // ninja invocation that created the file at file_dst
   if (found_uid_gid) {
     if (chown(file_dst.c_str(), old_file.st_uid, old_file.st_gid)) {
       Warning("Reapplying previous uid and gid failed with: %s uid: %d gid: %d",
