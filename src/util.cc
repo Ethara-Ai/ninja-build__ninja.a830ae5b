@@ -355,7 +355,6 @@ void GetShellEscapedString(const string& input, string* result) {
 
   if (!StringNeedsShellEscaping(input)) {
     result->append(input);
-    return;
   }
 
   const char kQuote = '\'';
