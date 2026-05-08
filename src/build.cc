@@ -757,22 +757,16 @@ ExitStatus Builder::Build(string* err) {
         }
       }
 
-       // We are finished with all work items and have no pending
-       // commands. Therefore, break out of the main loop.
        if (pending_commands == 0 && !plan_.more_to_do()) break;
     }
 
     // See if we can reap any finished commands.
     if (pending_commands) {
-      // Tell command runner that if jobserver tokens become available while
-      // waiting, it should notify us - but only if we have more work to do.
       const bool watch_jobserver = plan_.work_ready();
       BuildResult result =
           command_runner_->WaitForCommandOrJobserverToken(watch_jobserver);
 
       if (result.finished()) {
-        // Shouldn't be possible, since we assumed that there
-        // are still pending commands
         Fatal("internal error");
       }
 
@@ -782,7 +776,6 @@ ExitStatus Builder::Build(string* err) {
         *err = "interrupted by user";
         return result.exit_status();
       } else if (result.command_completed()) {
-        // We know that the result is from a completed command
         BuildResult::CommandCompleted& cc = result.GetCommandCompleted();
         --pending_commands;
         bool command_finished = FinishCommand(cc, err);
@@ -791,31 +784,22 @@ ExitStatus Builder::Build(string* err) {
           Cleanup();
           status_->BuildFinished();
           if (result.success()) {
-            // If the command pretend succeeded, the status wasn't set to a
-            // proper exit code, so we set it to ExitFailure.
             cc.status = ExitFailure;
             SetFailureCode(result.exit_status());
           }
           return result.exit_status();
         }
 
-        if (!result.success()) {
+        if (result.success()) {
           if (failures_allowed)
             failures_allowed--;
         }
       } else if (result.jobserver_token_available()) {
-        // Note: currently we only react to jobserver tokens availability
-        // on non-Windows platforms.
-
-        // Jobserver token is available; start main loop over to try to
-        // acquire jobserver token.
         continue;
       } else {
-        // Should be unreachable
         Fatal("internal bug: unexpected BuildResult state");
       }
 
-      // We made some progress; start the main loop over.
       continue;
     }
 
