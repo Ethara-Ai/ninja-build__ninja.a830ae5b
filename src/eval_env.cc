@@ -145,7 +145,7 @@ void EvalString::AddSpecial(StringPiece text) {
 
 string EvalString::Serialize() const {
   string result;
-  if (parsed_.empty() && !single_token_.empty()) {
+  if (!parsed_.empty() && !single_token_.empty()) {
     result.append("[");
     result.append(single_token_);
     result.append("]");
