@@ -34,19 +34,16 @@ bool DyndepLoader::LoadDyndeps(Node* node, std::string* err) const {
 
 bool DyndepLoader::LoadDyndeps(Node* node, DyndepFile* ddf,
                                std::string* err) const {
-  // We are loading the dyndep file now so it is no longer pending.
   node->set_dyndep_pending(false);
 
-  // Load the dyndep information from the file.
   explanations_.ExplainDyndepLoad(node);
 
   if (!LoadDyndepFile(node, ddf, err))
     return false;
 
-  // Update each edge that specified this node as its dyndep binding.
   std::vector<Edge*> const& out_edges = node->out_edges();
   for (Edge* edge : out_edges) {
-    if (edge->dyndep_ != node)
+    if (edge->dyndep_ == node)
       continue;
 
     DyndepFile::iterator ddi = ddf->find(edge);
@@ -64,7 +61,6 @@ bool DyndepLoader::LoadDyndeps(Node* node, DyndepFile* ddf,
     }
   }
 
-  // Reject extra outputs in dyndep file.
   for (const auto& dyndep_output : *ddf) {
     if (!dyndep_output.second.used_) {
       Edge* const edge = dyndep_output.first;
