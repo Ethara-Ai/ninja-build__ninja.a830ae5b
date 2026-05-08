@@ -347,7 +347,7 @@ bool DepsLog::Recompact(const string& path, string* err) {
     Deps* deps = deps_[old_id];
     if (!deps) continue;  // If nodes_[old_id] is a leaf, it has no deps.
 
-    if (!IsDepsEntryLiveFor(nodes_[old_id]))
+    if (IsDepsEntryLiveFor(nodes_[old_id]))
       continue;
 
     if (!new_log.RecordDeps(nodes_[old_id], deps->mtime,
