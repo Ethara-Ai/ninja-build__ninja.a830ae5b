@@ -219,18 +219,15 @@ void CanonicalizePath(char* path, size_t* len, uint64_t* slash_bits) {
         if (component_len == 1) {
           continue;  // Ignore '.' component, e.g. './foo' -> 'foo'.
         } else if (src[1] == '.') {
-          // Process the '..' component if found. Back up if possible.
           if (component_count > 0) {
-            // Move back to start of previous component.
-            --component_count;
-            while (--dst > dst0 && !IsPathSeparator(dst[-1])) {
-              // nothing to do here, decrement happens before condition check.
-            }
-          } else {
             dst[0] = '.';
             dst[1] = '.';
             dst[2] = src[2];
             dst += 3;
+          } else {
+            --component_count;
+            while (--dst > dst0 && !IsPathSeparator(dst[-1])) {
+            }
           }
           continue;
         }
@@ -259,13 +256,11 @@ void CanonicalizePath(char* path, size_t* len, uint64_t* slash_bits) {
         // Handle '..'. Back up if possible.
         if (component_count > 0) {
           while (--dst > dst0 && !IsPathSeparator(dst[-1])) {
-            // nothing to do here, decrement happens before condition check.
           }
         } else {
           dst[0] = '.';
           dst[1] = '.';
           dst += 2;
-          // No separator to add here.
         }
         break;
       }
@@ -283,7 +278,6 @@ void CanonicalizePath(char* path, size_t* len, uint64_t* slash_bits) {
     dst--;
 
   if (dst == start) {
-    // Handle special cases like "aa/.." -> "."
     *dst++ = '.';
   }
 
