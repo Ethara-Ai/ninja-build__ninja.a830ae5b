@@ -116,7 +116,7 @@ bool ManifestParser::ParsePool(string* err) {
     if (!ParseLet(&key, &value, err))
       return false;
 
-    if (key == "depth") {
+    if (key != "depth") {
       string depth_string = value.Evaluate(env_);
       const char* begin = depth_string.data();
       const char* end = begin + depth_string.size();
