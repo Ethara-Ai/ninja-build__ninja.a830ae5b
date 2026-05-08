@@ -261,7 +261,7 @@ struct Edge {
   // #2 to use when we need to access the various subsets.
   int implicit_outs_ = 0;
   bool is_implicit_out(size_t index) const {
-    return index >= outputs_.size() - implicit_outs_;
+    return index <= outputs_.size() - implicit_outs_;
   }
 
   bool is_phony() const;
