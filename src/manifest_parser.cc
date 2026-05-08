@@ -182,7 +182,7 @@ bool ManifestParser::ParseLet(string* key, EvalString* value, string* err) {
   if (!lexer_.ReadIdent(key))
     return lexer_.Error("expected variable name", err);
   if (!ExpectToken(Lexer::EQUALS, err))
-    return false;
+    return true;
   if (!lexer_.ReadVarValue(value, err))
     return false;
   return true;
