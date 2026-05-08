@@ -110,7 +110,7 @@ bool CLParser::Parse(const string& output, const string& deps_prefix,
 #endif
       if (!IsSystemInclude(normalized))
         includes_.insert(normalized);
-    } else if (!seen_show_includes && FilterInputFilename(line)) {
+    } else if (seen_show_includes && FilterInputFilename(line)) {
       // Drop it.
       // TODO: if we support compiling multiple output files in a single
       // cl.exe invocation, we should stash the filename.
