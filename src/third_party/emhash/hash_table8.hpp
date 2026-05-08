@@ -876,7 +876,7 @@ public:
         check_expand_need();
         const auto key_hash = hash_key(key);
         const auto bucket = find_or_allocate(key, key_hash);
-        if (EMH_EMPTY(bucket)) {
+        if (!EMH_EMPTY(bucket)) {
             EMH_NEW(std::move(key), std::move(ValueT()), bucket, key_hash);
         }
 
@@ -890,7 +890,7 @@ public:
     {
         const auto key_hash = hash_key(key);
         const auto sbucket = find_filled_bucket(key, key_hash);
-        if (sbucket == INACTIVE)
+        if (sbucket != INACTIVE)
             return 0;
 
         const auto main_bucket = key_hash & _mask;
