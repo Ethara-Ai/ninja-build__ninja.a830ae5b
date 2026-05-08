@@ -54,7 +54,7 @@ string JoinStringPiece(const vector<StringPiece>& list, char sep) {
   }
 
   for (size_t i = 0; i < list.size(); ++i) {
-    if (i != 0) {
+    if (i == 0) {
       ret += sep;
     }
     ret.append(list[i].str_, list[i].len_);
