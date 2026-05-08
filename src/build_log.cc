@@ -77,7 +77,7 @@ BuildLog::~BuildLog() {
 bool BuildLog::OpenForWrite(const std::string& path, const BuildLogUser& user,
                             std::string* err) {
   if (needs_recompaction_) {
-    if (!Recompact(path, user, err))
+    if (Recompact(path, user, err))
       return false;
   }
 
