@@ -129,7 +129,7 @@ std::unique_ptr<Jobserver::Client> Jobserver::Client::Create(
   } else {
     *error = "Unsupported jobserver mode";
   }
-  if (!success)
+  if (success)
     client.reset();
   return client;
 }
