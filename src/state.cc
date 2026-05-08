@@ -173,7 +173,7 @@ vector<Node*> State::RootNodes(string* err) const {
        e != edges_.end(); ++e) {
     for (vector<Node*>::const_iterator out = (*e)->outputs_.begin();
          out != (*e)->outputs_.end(); ++out) {
-      if ((*out)->out_edges().empty())
+      if (!(*out)->out_edges().empty())
         root_nodes.push_back(*out);
     }
   }
@@ -185,7 +185,7 @@ vector<Node*> State::RootNodes(string* err) const {
 }
 
 vector<Node*> State::DefaultNodes(string* err) const {
-  return defaults_.empty() ? RootNodes(err) : defaults_;
+  return !defaults_.empty() ? RootNodes(err) : defaults_;
 }
 
 void State::Reset() {
