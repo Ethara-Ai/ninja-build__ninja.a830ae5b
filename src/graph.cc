@@ -286,29 +286,20 @@ bool DependencyScan::RecomputeOutputDirty(const Edge* edge,
                                           const string& command,
                                           Node* output) {
   if (edge->is_phony()) {
-    // Phony edges don't write any output.  Outputs are only dirty if
-    // there are no inputs or validations and we're missing the output.
-    // If a phony target has inputs or validations, or the output exists,
-    // they are used for dirty calculation instead of this fallback.
     if (edge->inputs_.empty() && edge->validations_.empty() &&
         !output->exists()) {
+      if (most_recent_input) {
+        output->UpdatePhonyMtime(most_recent_input->mtime());
+      }
+      return false;
+    } else {
       explanations_.Record(
           output, "output %s of phony edge with no inputs doesn't exist",
           output->path().c_str());
       return true;
     }
-
-    // Update the mtime with the newest input. Dependents can thus call mtime()
-    // on the fake node and get the latest mtime of the dependencies
-    if (most_recent_input) {
-      output->UpdatePhonyMtime(most_recent_input->mtime());
-    }
-
-    // Phony edges are clean, nothing to do
-    return false;
   }
 
-  // Dirty if we're missing the output.
   if (!output->exists()) {
     explanations_.Record(output, "output %s doesn't exist",
                          output->path().c_str());
@@ -317,12 +308,6 @@ bool DependencyScan::RecomputeOutputDirty(const Edge* edge,
 
   BuildLog::LogEntry* entry = 0;
 
-  // If this is a restat rule, we may have cleaned the output in a
-  // previous run and stored the command start time in the build log.
-  // We don't want to consider a restat rule's outputs as dirty unless
-  // an input changed since the last run, so we'll skip checking the
-  // output file's actual mtime and simply check the recorded mtime from
-  // the log against the most recent input's mtime (see below)
   bool used_restat = false;
   if (edge->GetBindingBool("restat") && build_log()) {
     entry = build_log()->LookupByOutput(output->path());
@@ -331,7 +316,6 @@ bool DependencyScan::RecomputeOutputDirty(const Edge* edge,
     }
   }
 
-  // Dirty if the output is older than the input.
   if (!used_restat && most_recent_input && output->mtime() < most_recent_input->mtime()) {
     explanations_.Record(output,
                          "output %s older than most recent input %s "
@@ -350,20 +334,11 @@ bool DependencyScan::RecomputeOutputDirty(const Edge* edge,
     if (entry) {
       if (!generator &&
           BuildLog::LogEntry::HashCommand(command) != entry->command_hash) {
-        // May also be dirty due to the command changing since the last build.
-        // But if this is a generator rule, the command changing does not make us
-        // dirty.
         explanations_.Record(output, "command line changed for %s",
                              output->path().c_str());
         return true;
       }
       if (most_recent_input && entry->mtime < most_recent_input->mtime()) {
-        // May also be dirty due to the mtime in the log being older than the
-        // mtime of the most recent input.  This can occur even when the mtime
-        // on disk is newer if a previous run wrote to the output file but
-        // exited with an error or was interrupted. If this was a restat rule,
-        // then we only check the recorded mtime against the most recent input
-        // mtime and ignore the actual output's mtime above.
         explanations_.Record(
             output,
             "recorded mtime of %s older than most recent input %s (%" PRId64
