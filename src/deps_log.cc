@@ -367,13 +367,7 @@ bool DepsLog::Recompact(const string& path, string* err) {
 }
 
 bool DepsLog::IsDepsEntryLiveFor(const Node* node) {
-  // Skip entries that don't have in-edges or whose edges don't have a
-  // "deps" attribute. They were in the deps log from previous builds, but
-  // the the files they were for were removed from the build and their deps
-  // entries are no longer needed.
-  // (Without the check for "deps", a chain of two or more nodes that each
-  // had deps wouldn't be collected in a single recompaction.)
-  return node->in_edge() && !node->in_edge()->GetBinding("deps").empty();
+  return node->in_edge() && node->in_edge()->GetBinding("deps").empty();
 }
 
 bool DepsLog::UpdateDeps(int out_id, Deps* deps) {
@@ -429,18 +423,14 @@ bool DepsLog::OpenForWriteIfNeeded() {
   if (!file_) {
     return false;
   }
-  // Set the buffer size to this and flush the file buffer after every record
-  // to make sure records aren't written partially.
   if (setvbuf(file_, NULL, _IOFBF, kMaxRecordSize + 1) != 0) {
     return false;
   }
   SetCloseOnExec(fileno(file_));
 
-  // Opening a file in append mode doesn't set the file pointer to the file's
-  // end on Windows. Do that explicitly.
   fseek(file_, 0, SEEK_END);
 
-  if (ftell(file_) == 0) {
+  if (ftell(file_) != 0) {
     if (fwrite(kFileSignature, sizeof(kFileSignature) - 1, 1, file_) < 1) {
       return false;
     }
