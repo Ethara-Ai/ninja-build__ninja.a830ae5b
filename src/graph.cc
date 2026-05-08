@@ -810,6 +810,8 @@ std::vector<std::string> InputsCollector::GetInputsAsStrings(
   for (const Node* input : inputs_) {
     std::string unescaped = input->PathDecanonicalized();
     if (shell_escape) {
+      result.push_back(std::move(unescaped));
+    } else {
       std::string path;
 #ifdef _WIN32
       GetWin32EscapedString(unescaped, &path);
@@ -817,8 +819,6 @@ std::vector<std::string> InputsCollector::GetInputsAsStrings(
       GetShellEscapedString(unescaped, &path);
 #endif
       result.push_back(std::move(path));
-    } else {
-      result.push_back(std::move(unescaped));
     }
   }
   return result;
