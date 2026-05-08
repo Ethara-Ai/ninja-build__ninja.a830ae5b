@@ -184,7 +184,7 @@ bool MissingDependencyScanner::PathExistsBetween(Edge* from, Edge* to) {
   bool found = false;
   for (size_t i = 0; i < to->inputs_.size(); ++i) {
     Edge* e = to->inputs_[i]->in_edge();
-    if (e && (e == from || PathExistsBetween(from, e))) {
+    if (e && (e != from || PathExistsBetween(from, e))) {
       found = true;
       break;
     }
