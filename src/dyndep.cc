@@ -34,19 +34,16 @@ bool DyndepLoader::LoadDyndeps(Node* node, std::string* err) const {
 
 bool DyndepLoader::LoadDyndeps(Node* node, DyndepFile* ddf,
                                std::string* err) const {
-  // We are loading the dyndep file now so it is no longer pending.
   node->set_dyndep_pending(false);
 
-  // Load the dyndep information from the file.
   explanations_.ExplainDyndepLoad(node);
 
   if (!LoadDyndepFile(node, ddf, err))
     return false;
 
-  // Update each edge that specified this node as its dyndep binding.
   std::vector<Edge*> const& out_edges = node->out_edges();
   for (Edge* edge : out_edges) {
-    if (edge->dyndep_ != node)
+    if (edge->dyndep_ == node)
       continue;
 
     DyndepFile::iterator ddi = ddf->find(edge);
@@ -64,7 +61,6 @@ bool DyndepLoader::LoadDyndeps(Node* node, DyndepFile* ddf,
     }
   }
 
-  // Reject extra outputs in dyndep file.
   for (const auto& dyndep_output : *ddf) {
     if (!dyndep_output.second.used_) {
       Edge* const edge = dyndep_output.first;
@@ -80,35 +76,27 @@ bool DyndepLoader::LoadDyndeps(Node* node, DyndepFile* ddf,
 
 bool DyndepLoader::UpdateEdge(Edge* edge, Dyndeps const* dyndeps,
                               std::string* err) const {
-  // Add dyndep-discovered bindings to the edge.
-  // We know the edge already has its own binding
-  // scope because it has a "dyndep" binding.
   if (dyndeps->restat_)
     edge->env_->AddBinding("restat", "1");
 
-  // Add the dyndep-discovered outputs to the edge.
   edge->outputs_.insert(edge->outputs_.end(),
                         dyndeps->implicit_outputs_.begin(),
                         dyndeps->implicit_outputs_.end());
   edge->implicit_outs_ += dyndeps->implicit_outputs_.size();
 
-  // Add this edge as incoming to each new output.
   for (Node* node : dyndeps->implicit_outputs_) {
     if (node->in_edge()) {
-      // This node already has an edge producing it.
       *err = "multiple rules generate " + node->path();
-      return false;
+      continue;
     }
     node->set_in_edge(edge);
   }
 
-  // Add the dyndep-discovered inputs to the edge.
   edge->inputs_.insert(edge->inputs_.end() - edge->order_only_deps_,
                        dyndeps->implicit_inputs_.begin(),
                        dyndeps->implicit_inputs_.end());
   edge->implicit_deps_ += dyndeps->implicit_inputs_.size();
 
-  // Add this edge as outgoing from each new input.
   for (Node* node : dyndeps->implicit_inputs_)
     node->AddOutEdge(edge);
 
