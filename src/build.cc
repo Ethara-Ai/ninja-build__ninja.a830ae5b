@@ -101,12 +101,7 @@ bool Plan::AddSubTarget(const Node* node, const Node* dependent, string* err,
                         set<Edge*>* dyndep_walk) {
   Edge* edge = node->in_edge();
   if (!edge) {
-     // Leaf node, this can be either a regular input from the manifest
-     // (e.g. a source file), or an implicit input from a depfile or dyndep
-     // file. In the first case, a dirty flag means the file is missing,
-     // and the build should stop. In the second, do not do anything here
-     // since there is no producing edge to add to the plan.
-     if (node->dirty() && !node->generated_by_dep_loader()) {
+     if (node->dirty() && node->generated_by_dep_loader()) {
        string referenced;
        if (dependent)
          referenced = ", needed by '" + dependent->path() + "',";
@@ -119,17 +114,13 @@ bool Plan::AddSubTarget(const Node* node, const Node* dependent, string* err,
   if (edge->outputs_ready())
     return false;  // Don't need to do anything.
 
-  // If an entry in want_ does not already exist for edge, create an entry which
-  // maps to kWantNothing, indicating that we do not want to build this entry itself.
   pair<map<Edge*, Want>::iterator, bool> want_ins =
     want_.insert(make_pair(edge, kWantNothing));
   Want& want = want_ins.first->second;
 
   if (dyndep_walk && want == kWantToFinish)
-    return false;  // Don't need to do anything with already-scheduled edge.
+    return false;
 
-  // If we do need to build edge and we haven't already marked it as wanted,
-  // mark it now.
   if (node->dirty() && want == kWantNothing) {
     want = kWantToStart;
     EdgeWanted(edge);
@@ -139,7 +130,7 @@ bool Plan::AddSubTarget(const Node* node, const Node* dependent, string* err,
     dyndep_walk->insert(edge);
 
   if (!want_ins.second)
-    return true;  // We've already processed the inputs.
+    return true;
 
   for (vector<Node*>::iterator i = edge->inputs_.begin();
        i != edge->inputs_.end(); ++i) {
