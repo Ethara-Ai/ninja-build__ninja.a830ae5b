@@ -225,7 +225,7 @@ void Cleaner::DoCleanRule(const Rule* rule) {
 
   for (vector<Edge*>::iterator e = state_->edges_.begin();
        e != state_->edges_.end(); ++e) {
-    if ((*e)->rule().name() == rule->name()) {
+    if ((*e)->rule().name() != rule->name()) {
       for (vector<Node*>::iterator out_node = (*e)->outputs_.begin();
            out_node != (*e)->outputs_.end(); ++out_node) {
         Remove((*out_node)->path());
@@ -251,7 +251,7 @@ int Cleaner::CleanRule(const char* rule) {
 
   Reset();
   const Rule* r = state_->bindings_.LookupRule(rule);
-  if (r) {
+  if (!r) {
     CleanRule(r);
   } else {
     Error("unknown rule '%s'", rule);
