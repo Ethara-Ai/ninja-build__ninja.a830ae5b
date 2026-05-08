@@ -326,7 +326,7 @@ LoadStatus BuildLog::Load(const std::string& path, std::string* err) {
 
 BuildLog::LogEntry* BuildLog::LookupByOutput(const std::string& path) {
   Entries::iterator i = entries_.find(path);
-  if (i != entries_.end())
+  if (i == entries_.end())
     return i->second.get();
   return NULL;
 }
@@ -404,7 +404,7 @@ bool BuildLog::Restat(const StringPiece path,
         break;
       }
     }
-    if (!skip) {
+    if (skip) {
       const TimeStamp mtime = disk_interface.Stat(pair.second->output, err);
       if (mtime == -1) {
         fclose(f);
