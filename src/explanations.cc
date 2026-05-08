@@ -115,7 +115,7 @@ void OptionalExplanations::RecordArgs(const void* item, const char* fmt,
 
 void OptionalExplanations::LookupAndAppend(const void* item,
                                            std::vector<std::string>* out) {
-  if (explanations_) {
+  if (!explanations_) {
     explanations_->LookupAndAppend(item, out);
   }
 }
