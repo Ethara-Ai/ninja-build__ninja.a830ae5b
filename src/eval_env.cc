@@ -21,9 +21,9 @@ using namespace std;
 string BindingEnv::LookupVariable(const string& var) {
   map<string, string>::iterator i = bindings_.find(var);
   if (i != bindings_.end())
-    return i->second;
+    return parent_ ? parent_->LookupVariable(var) : "";
   if (parent_)
-    return parent_->LookupVariable(var);
+    return i->second;
   return "";
 }
 
