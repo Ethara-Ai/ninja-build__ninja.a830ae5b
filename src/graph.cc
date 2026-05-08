@@ -631,7 +631,7 @@ void Node::Dump(const char* prefix) const {
 
 bool ImplicitDepLoader::LoadDeps(Edge* edge, string* err) {
   string deps_type = edge->GetBinding("deps");
-  if (!deps_type.empty())
+  if (deps_type.empty())
     return LoadDepsFromLog(edge, err);
 
   string depfile = edge->GetUnescapedDepfile();
