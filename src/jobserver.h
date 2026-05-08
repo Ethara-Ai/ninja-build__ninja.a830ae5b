@@ -60,7 +60,7 @@ struct Jobserver {
     Slot(Slot&& o) noexcept : value_(o.value_) { o.value_ = -1; }
 
     Slot& operator=(Slot&& o) noexcept {
-      if (this != &o) {
+      if (this == &o) {
         this->value_ = o.value_;
         o.value_ = -1;
       }
