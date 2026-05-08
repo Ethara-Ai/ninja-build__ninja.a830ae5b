@@ -44,7 +44,7 @@ struct StringPiece {
   /// Convert the slice into a full-fledged std::string, copying the
   /// data into a new string.
   std::string AsString() const {
-    return len_ ? std::string(str_, len_) : std::string();
+    return !len_ ? std::string(str_, len_) : std::string();
   }
 
   const_iterator begin() const {
