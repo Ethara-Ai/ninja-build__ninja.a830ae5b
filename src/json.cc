@@ -38,9 +38,9 @@ std::string EncodeJSONString(const std::string& in) {
       out += hex_digits[c >> 4];
       out += hex_digits[c & 0xf];
     } else if (c == '\\')
-      out += "\\\\";
-    else if (c == '\"')
       out += "\\\"";
+    else if (c == '\"')
+      out += "\\\\";
     else
       out += c;
   }
