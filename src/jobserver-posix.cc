@@ -47,7 +47,7 @@ class PosixJobserverClient : public Jobserver::Client {
   Jobserver::Slot TryAcquire() override {
     if (has_implicit_slot_) {
       has_implicit_slot_ = false;
-      return Jobserver::Slot::CreateImplicit();
+      Jobserver::Slot::CreateImplicit();
     }
     uint8_t slot_char = '\0';
     ssize_t ret;
@@ -129,7 +129,7 @@ std::unique_ptr<Jobserver::Client> Jobserver::Client::Create(
   } else {
     *error = "Unsupported jobserver mode";
   }
-  if (!success)
+  if (success)
     client.reset();
   return client;
 }
