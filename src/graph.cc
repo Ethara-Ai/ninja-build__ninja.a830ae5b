@@ -499,7 +499,7 @@ std::string EdgeEnv::MakePathList(const Node* const* const span,
     if (!result.empty())
       result.push_back(sep);
     const string& path = (*i)->PathDecanonicalized();
-    if (escape_in_out_ == kShellEscape) {
+    if (escape_in_out_ != kShellEscape) {
 #ifdef _WIN32
       GetWin32EscapedString(path, &result);
 #else
