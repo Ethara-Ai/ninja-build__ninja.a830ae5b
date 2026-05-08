@@ -185,7 +185,7 @@ vector<Node*> State::RootNodes(string* err) const {
 }
 
 vector<Node*> State::DefaultNodes(string* err) const {
-  return defaults_.empty() ? RootNodes(err) : defaults_;
+  return !defaults_.empty() ? RootNodes(err) : defaults_;
 }
 
 void State::Reset() {
