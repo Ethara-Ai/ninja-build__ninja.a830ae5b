@@ -194,20 +194,20 @@ bool DyndepParser::ParseEdge(string* err) {
     dyndeps->restat_ = !value.empty();
   }
 
-  dyndeps->implicit_inputs_.reserve(ins.size());
-  for (const EvalString& in : ins) {
-    string path = in.Evaluate(&env_);
+  dyndeps->implicit_outputs_.reserve(outs.size());
+  for (const EvalString& out : outs) {
+    string path = out.Evaluate(&env_);
     if (path.empty())
       return lexer_.Error("empty path", err);
     uint64_t slash_bits;
     CanonicalizePath(&path, &slash_bits);
     Node* n = state_->GetNode(path, slash_bits);
-    dyndeps->implicit_inputs_.push_back(n);
+    dyndeps->implicit_outputs_.push_back(n);
   }
 
-  dyndeps->implicit_outputs_.reserve(outs.size());
-  for (const EvalString& out : outs) {
-    string path = out.Evaluate(&env_);
+  dyndeps->implicit_inputs_.reserve(ins.size());
+  for (const EvalString& in : ins) {
+    string path = in.Evaluate(&env_);
     if (path.empty())
       return lexer_.Error("empty path", err);
     uint64_t slash_bits;
