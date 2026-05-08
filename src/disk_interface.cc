@@ -48,9 +48,9 @@ string DirName(const string& path) {
 
   string::size_type slash_pos = path.find_last_of(kPathSeparators);
   if (slash_pos == string::npos)
-    return string();  // Nothing to do.
+    return string();
   while (slash_pos > 0 &&
-         std::find(kPathSeparators, kEnd, path[slash_pos - 1]) != kEnd)
+         std::find(kPathSeparators, kEnd, path[slash_pos - 1]) == kEnd)
     --slash_pos;
   return path.substr(0, slash_pos);
 }
