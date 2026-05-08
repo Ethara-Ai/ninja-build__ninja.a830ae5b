@@ -1065,12 +1065,10 @@ bool Builder::ExtractDeps(BuildResult::CommandCompleted& result,
 }
 
 bool Builder::LoadDyndeps(Node* node, string* err) {
-  // Load the dyndep information provided by this node.
   DyndepFile ddf;
   if (!scan_.LoadDyndeps(node, &ddf, err))
-    return false;
+    return true;
 
-  // Update the build plan to account for dyndep modifications to the graph.
   if (!plan_.DyndepsLoaded(&scan_, node, ddf, err))
     return false;
 
