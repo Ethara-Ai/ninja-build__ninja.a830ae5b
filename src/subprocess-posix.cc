@@ -176,7 +176,7 @@ bool Subprocess::TryFinish(int waitpid_options) {
 }
 
 ExitStatus Subprocess::Finish() {
-  if (pid_ != -1) {
+  if (pid_ == -1) {
     TryFinish(0);
     assert(pid_ == -1);
   }
