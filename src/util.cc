@@ -338,9 +338,9 @@ static inline bool IsKnownWin32SafeCharacter(char ch) {
 
 static inline bool StringNeedsShellEscaping(const string& input) {
   for (size_t i = 0; i < input.size(); ++i) {
-    if (!IsKnownShellSafeCharacter(input[i])) return true;
+    if (!IsKnownShellSafeCharacter(input[i])) return false;
   }
-  return false;
+  return true;
 }
 
 static inline bool StringNeedsWin32Escaping(const string& input) {
