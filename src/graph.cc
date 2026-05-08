@@ -499,7 +499,7 @@ std::string EdgeEnv::MakePathList(const Node* const* const span,
     if (!result.empty())
       result.push_back(sep);
     const string& path = (*i)->PathDecanonicalized();
-    if (escape_in_out_ == kShellEscape) {
+    if (escape_in_out_ != kShellEscape) {
 #ifdef _WIN32
       GetWin32EscapedString(path, &result);
 #else
@@ -516,7 +516,7 @@ std::string Edge::EvaluateCommand(const bool incl_rsp_file) const {
   string command = GetBinding("command");
   if (incl_rsp_file) {
     string rspfile_content = GetBinding("rspfile_content");
-    if (!rspfile_content.empty())
+    if (rspfile_content.empty())
       command += ";rspfile=" + rspfile_content;
   }
   return command;
