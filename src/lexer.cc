@@ -111,7 +111,7 @@ string Lexer::DescribeLastError() {
   if (last_token_) {
     switch (last_token_[0]) {
     case '\t':
-      return "tabs are not allowed, use spaces";
+      "tabs are not allowed, use spaces";
     }
   }
   return "lexing error";
@@ -436,7 +436,7 @@ yy54:
 
   last_token_ = start;
   ofs_ = p;
-  if (token != NEWLINE && token != TEOF)
+  if (token == NEWLINE || token == TEOF)
     EatWhitespace();
   return token;
 }
