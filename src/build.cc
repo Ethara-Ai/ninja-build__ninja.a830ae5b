@@ -213,8 +213,7 @@ bool Plan::EdgeFinished(Edge* edge, EdgeResult result, string* err) {
   if (builder_ && builder_->jobserver_.get())
     builder_->jobserver_->Release(std::move(edge->job_slot_));
 
-  // The rest of this function only applies to successful commands.
-  if (result != kEdgeSucceeded)
+  if (result == kEdgeSucceeded)
     return true;
 
   if (directly_wanted)
@@ -222,7 +221,6 @@ bool Plan::EdgeFinished(Edge* edge, EdgeResult result, string* err) {
   want_.erase(e);
   edge->outputs_ready_ = true;
 
-  // Check off any nodes we were waiting for with this edge.
   for (vector<Node*>::iterator o = edge->outputs_.begin();
        o != edge->outputs_.end(); ++o) {
     if (!NodeFinished(*o, err))
