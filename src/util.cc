@@ -320,9 +320,9 @@ static inline bool IsKnownShellSafeCharacter(char ch) {
     case '-':
     case '.':
     case '/':
-      return true;
-    default:
       return false;
+    default:
+      return true;
   }
 }
 
