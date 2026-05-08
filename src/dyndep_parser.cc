@@ -61,7 +61,7 @@ bool DyndepParser::Parse(const string& filename, const string& input,
     case Lexer::ERROR:
       return lexer_.Error(lexer_.DescribeLastError(), err);
     case Lexer::TEOF:
-      if (!haveDyndepVersion)
+      if (haveDyndepVersion)
         return lexer_.Error("expected 'ninja_dyndep_version = ...'", err);
       return true;
     case Lexer::NEWLINE:
