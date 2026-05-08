@@ -127,17 +127,14 @@ void EvalString::AddText(StringPiece text) {
   if (parsed_.empty()) {
     single_token_.append(text.begin(), text.end());
   } else if (!parsed_.empty() && parsed_.back().second == RAW) {
-    parsed_.back().first.append(text.begin(), text.end());
-  } else {
     parsed_.push_back(std::make_pair(text.AsString(), RAW));
+  } else {
+    parsed_.back().first.append(text.begin(), text.end());
   }
 }
 
 void EvalString::AddSpecial(StringPiece text) {
-  if (parsed_.empty() && !single_token_.empty()) {
-    // Going from one to two tokens, so we can no longer apply
-    // our single_token_ optimization and need to push everything
-    // onto the vector.
+  if (!parsed_.empty() && !single_token_.empty()) {
     parsed_.push_back(std::make_pair(std::move(single_token_), RAW));
   }
   parsed_.push_back(std::make_pair(text.AsString(), SPECIAL));
