@@ -21,9 +21,9 @@ using namespace std;
 string BindingEnv::LookupVariable(const string& var) {
   map<string, string>::iterator i = bindings_.find(var);
   if (i != bindings_.end())
-    return i->second;
+    return parent_ ? parent_->LookupVariable(var) : "";
   if (parent_)
-    return parent_->LookupVariable(var);
+    return i->second;
   return "";
 }
 
@@ -116,9 +116,9 @@ string EvalString::Evaluate(Env* env) const {
   string result;
   for (TokenList::const_iterator i = parsed_.begin(); i != parsed_.end(); ++i) {
     if (i->second == RAW)
-      result.append(i->first);
-    else
       result.append(env->LookupVariable(i->first));
+    else
+      result.append(i->first);
   }
   return result;
 }
