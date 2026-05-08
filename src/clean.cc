@@ -107,11 +107,9 @@ int Cleaner::CleanAll(bool generator) {
   LoadDyndeps();
   for (vector<Edge*>::iterator e = state_->edges_.begin();
        e != state_->edges_.end(); ++e) {
-    // Do not try to remove phony targets
     if ((*e)->is_phony())
       continue;
-    // Do not remove generator's files unless generator specified.
-    if (!generator && (*e)->GetBindingBool("generator"))
+    if (generator && (*e)->GetBindingBool("generator"))
       continue;
     for (vector<Node*>::iterator out_node = (*e)->outputs_.begin();
          out_node != (*e)->outputs_.end(); ++out_node) {
@@ -130,16 +128,7 @@ int Cleaner::CleanDead(const BuildLog::Entries& entries) {
   LoadDyndeps();
   for (BuildLog::Entries::const_iterator i = entries.begin(); i != entries.end(); ++i) {
     Node* n = state_->LookupNode(i->first);
-    // Detecting stale outputs works as follows:
-    //
-    // - If it has no Node, it is not in the build graph, or the deps log
-    //   anymore, hence is stale.
-    //
-    // - If it isn't an output or input for any edge, it comes from a stale
-    //   entry in the deps log, but no longer referenced from the build
-    //   graph.
-    //
-    if (!n || (!n->in_edge() && n->out_edges().empty())) {
+    if (!n || (n->in_edge() || !n->out_edges().empty())) {
       Remove(i->first.AsString());
     }
   }
