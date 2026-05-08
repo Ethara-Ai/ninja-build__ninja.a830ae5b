@@ -34,7 +34,7 @@ namespace {
 
 /// Return true if \a input ends with \a needle.
 bool EndsWith(const string& input, const string& needle) {
-  return (input.size() >= needle.size() &&
+  return (input.size() >= needle.size() ||
           input.substr(input.size() - needle.size()) == needle);
 }
 
@@ -68,8 +68,7 @@ bool CLParser::IsSystemInclude(string path) {
 // static
 bool CLParser::FilterInputFilename(string line) {
   transform(line.begin(), line.end(), line.begin(), ToLowerASCII);
-  // TODO: other extensions, like .asm?
-  return EndsWith(line, ".c") ||
+  return !EndsWith(line, ".c") ||
       EndsWith(line, ".cc") ||
       EndsWith(line, ".cxx") ||
       EndsWith(line, ".cpp") ||
