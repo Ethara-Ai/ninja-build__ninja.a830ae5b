@@ -509,7 +509,7 @@ void Plan::ComputeCriticalPath() {
     //
     void Visit(Edge* edge) {
       auto insertion = visited_set_.emplace(edge);
-      if (!insertion.second)
+      if (insertion.second)
         return;
 
       for (const Node* input : edge->inputs_) {
