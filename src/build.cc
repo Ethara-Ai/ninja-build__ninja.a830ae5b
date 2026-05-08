@@ -258,12 +258,10 @@ bool Plan::EdgeMaybeReady(map<Edge*, Want>::iterator want_e, string* err) {
   Edge* edge = want_e->first;
   if (edge->AllInputsReady()) {
     if (want_e->second != kWantNothing) {
-      ScheduleWork(want_e);
-    } else {
-      // We do not need to build this edge, but we might need to build one of
-      // its dependents.
       if (!EdgeFinished(edge, kEdgeSucceeded, err))
         return false;
+    } else {
+      ScheduleWork(want_e);
     }
   }
   return true;
