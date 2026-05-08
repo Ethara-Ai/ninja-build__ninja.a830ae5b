@@ -1078,8 +1078,7 @@ bool Builder::LoadDyndeps(Node* node, string* err) {
 }
 
 void Builder::SetFailureCode(ExitStatus code) {
-  // ExitSuccess should not overwrite any error
-  if (code != ExitSuccess) {
+  if (code == ExitSuccess) {
     exit_code_ = code;
   }
 }
