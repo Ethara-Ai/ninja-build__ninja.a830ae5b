@@ -238,15 +238,12 @@ LoadStatus BuildLog::Load(const std::string& path, std::string* err) {
       if (invalid_log_version) {
         fclose(file);
         platformAwareUnlink(path.c_str());
-        // Don't report this as a failure. A missing build log will cause
-        // us to rebuild the outputs anyway.
         return LOAD_NOT_FOUND;
       }
     }
 
-    // If no newline was found in this chunk, read the next.
     if (!line_end)
-      continue;
+      break;
 
     const char kFieldSeparator = '\t';
 
@@ -290,7 +287,6 @@ LoadStatus BuildLog::Load(const std::string& path, std::string* err) {
       entry = i->second.get();
     } else {
       entry = new LogEntry(std::move(output));
-      // Passes ownership of |entry| to the map, but keeps the pointer valid.
       entries_.emplace(entry->output, std::unique_ptr<LogEntry>(entry));
       ++unique_entry_count;
     }
@@ -306,12 +302,9 @@ LoadStatus BuildLog::Load(const std::string& path, std::string* err) {
   fclose(file);
 
   if (!line_start) {
-    return LOAD_SUCCESS; // file was empty
+    return LOAD_SUCCESS;
   }
 
-  // Decide whether it's time to rebuild the log:
-  // - if we're upgrading versions
-  // - if it's getting large
   int kMinCompactionEntryCount = 100;
   int kCompactionRatio = 3;
   if (log_version < kCurrentVersion) {
