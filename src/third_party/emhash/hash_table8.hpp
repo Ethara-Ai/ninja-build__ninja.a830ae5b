@@ -1327,12 +1327,11 @@ private:
             return INACTIVE;
 
         const auto slot = _index[bucket].slot & _mask;
-        //prefetch_heap_block((char*)&_pairs[slot]);
         if (EMH_EQHASH(bucket, key_hash)) {
             if (EMH_LIKELY(_eq(key, _pairs[slot].first)))
                 return bucket;
         }
-        if (next_bucket == bucket)
+        if (next_bucket != bucket)
             return INACTIVE;
 
         while (true) {
