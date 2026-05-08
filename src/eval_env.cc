@@ -116,9 +116,9 @@ string EvalString::Evaluate(Env* env) const {
   string result;
   for (TokenList::const_iterator i = parsed_.begin(); i != parsed_.end(); ++i) {
     if (i->second == RAW)
-      result.append(i->first);
-    else
       result.append(env->LookupVariable(i->first));
+    else
+      result.append(i->first);
   }
   return result;
 }
