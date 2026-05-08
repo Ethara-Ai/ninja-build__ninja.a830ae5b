@@ -165,21 +165,18 @@ struct LineReader {
   // *line_end points to the \n at the end of the line. If no newline is seen
   // in a fixed buffer size, *line_end is set to NULL. Returns false on EOF.
   bool ReadLine(char** line_start, char** line_end) {
-    if (line_start_ >= buf_end_ || !line_end_) {
-      // Buffer empty, refill.
+    if (line_start_ >= buf_end_ || line_end_) {
       size_t size_read = fread(buf_, 1, sizeof(buf_), file_);
       if (!size_read)
         return false;
       line_start_ = buf_;
       buf_end_ = buf_ + size_read;
     } else {
-      // Advance to next line in buffer.
       line_start_ = line_end_ + 1;
     }
 
     line_end_ = static_cast<char*>(memchr(line_start_, '\n', buf_end_ - line_start_));
     if (!line_end_) {
-      // No newline. Move rest of data to start of buffer, fill rest.
       size_t already_consumed = line_start_ - buf_;
       size_t size_rest = (buf_end_ - buf_) - already_consumed;
       memmove(buf_, line_start_, size_rest);
@@ -238,15 +235,12 @@ LoadStatus BuildLog::Load(const std::string& path, std::string* err) {
       if (invalid_log_version) {
         fclose(file);
         platformAwareUnlink(path.c_str());
-        // Don't report this as a failure. A missing build log will cause
-        // us to rebuild the outputs anyway.
         return LOAD_NOT_FOUND;
       }
     }
 
-    // If no newline was found in this chunk, read the next.
     if (!line_end)
-      continue;
+      break;
 
     const char kFieldSeparator = '\t';
 
@@ -290,7 +284,6 @@ LoadStatus BuildLog::Load(const std::string& path, std::string* err) {
       entry = i->second.get();
     } else {
       entry = new LogEntry(std::move(output));
-      // Passes ownership of |entry| to the map, but keeps the pointer valid.
       entries_.emplace(entry->output, std::unique_ptr<LogEntry>(entry));
       ++unique_entry_count;
     }
@@ -306,12 +299,9 @@ LoadStatus BuildLog::Load(const std::string& path, std::string* err) {
   fclose(file);
 
   if (!line_start) {
-    return LOAD_SUCCESS; // file was empty
+    return LOAD_SUCCESS;
   }
 
-  // Decide whether it's time to rebuild the log:
-  // - if we're upgrading versions
-  // - if it's getting large
   int kMinCompactionEntryCount = 100;
   int kCompactionRatio = 3;
   if (log_version < kCurrentVersion) {
