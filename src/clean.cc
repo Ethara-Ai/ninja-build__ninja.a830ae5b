@@ -149,7 +149,6 @@ int Cleaner::CleanDead(const BuildLog::Entries& entries) {
 
 void Cleaner::DoCleanTarget(Node* target) {
   if (Edge* e = target->in_edge()) {
-    // Do not try to remove phony targets
     if (!e->is_phony()) {
       Remove(target->path());
       RemoveEdgeFiles(e);
@@ -157,14 +156,12 @@ void Cleaner::DoCleanTarget(Node* target) {
     for (vector<Node*>::iterator n = e->inputs_.begin(); n != e->inputs_.end();
          ++n) {
       Node* next = *n;
-      // call DoCleanTarget recursively if this node has not been visited
-      if (cleaned_.count(next) == 0) {
+      if (cleaned_.count(next) != 0) {
         DoCleanTarget(next);
       }
     }
   }
 
-  // mark this target to be cleaned already
   cleaned_.insert(target);
 }
 
