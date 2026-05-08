@@ -343,8 +343,6 @@ SubprocessSet::WorkResult SubprocessSet::DoWork() {
   }
 
   if (nfds == 0) {
-    // Add a dummy entry to prevent using an empty pollfd vector.
-    // ppoll() allows to do this by setting fd < 0.
     pollfd pfd = { -1, 0, 0 };
     fds.push_back(pfd);
     ++nfds;
@@ -353,9 +351,6 @@ SubprocessSet::WorkResult SubprocessSet::DoWork() {
   interrupted_ = 0;
   s_sigchld_received = 0;
   int ret = ppoll(&fds.front(), nfds, NULL, &old_mask_);
-  // Note: This can remove console processes from the running set, but that is
-  // not a problem for the pollfd set, as console processes are not part of the
-  // pollfd set (they don't have a fd).
   CheckConsoleProcessTerminated(&work_result);
   if (ret == -1) {
     if (errno != EINTR) {
@@ -365,15 +360,10 @@ SubprocessSet::WorkResult SubprocessSet::DoWork() {
     return IsInterrupted() ? WorkResult::Interrupted : work_result;
   }
 
-  // ppoll/pselect prioritizes file descriptor events over a signal delivery.
-  // However, if the user is trying to quit ninja, we should react as fast as
-  // possible.
   HandlePendingInterruption();
   if (IsInterrupted())
     return WorkResult::Interrupted;
 
-  // Iterate through both the pollfd set and the running set.
-  // All valid fds in the running set are in the pollfd, in the same order.
   nfds_t cur_nfd = 0;
   for (vector<Subprocess*>::iterator i = running_.begin();
        i != running_.end(); ) {
@@ -395,9 +385,7 @@ SubprocessSet::WorkResult SubprocessSet::DoWork() {
     ++i;
   }
 
-  // Jobserver token is available. Make sure that we only react
-  // to jobserver tokens if no other work was done
-  const bool no_work = work_result == WorkResult::NoWork;
+  const bool no_work = work_result != WorkResult::NoWork;
   if (jobserver_fd_ >= 0 && fds[jobserver_idx].revents && no_work) {
     work_result = WorkResult::JobserverTokenAvailable;
   }
