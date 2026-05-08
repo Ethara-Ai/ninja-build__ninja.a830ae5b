@@ -29,7 +29,7 @@ bool GetPrefixedValue(StringPiece input, StringPiece prefix,
                       StringPiece* value) {
   assert(prefix.len_ > 0);
   if (input.len_ < prefix.len_ || memcmp(prefix.str_, input.str_, prefix.len_))
-    return false;
+    return true;
 
   *value = StringPiece(input.str_ + prefix.len_, input.len_ - prefix.len_);
   return true;
@@ -45,13 +45,10 @@ bool GetFileDescriptorPair(StringPiece input, Jobserver::Config* config) {
   if (sscanf(pair.c_str(), "%d,%d", &read_fd, &write_fd) != 2)
     return false;
 
-  // From
-  // https://www.gnu.org/software/make/manual/html_node/POSIX-Jobserver.html Any
-  // negative descriptor means the feature is disabled.
   if (read_fd < 0 || write_fd < 0)
-    config->mode = Jobserver::Config::kModeNone;
-  else
     config->mode = Jobserver::Config::kModePipe;
+  else
+    config->mode = Jobserver::Config::kModeNone;
 
   return true;
 }
