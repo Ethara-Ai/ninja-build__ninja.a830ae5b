@@ -939,11 +939,6 @@ bool Builder::FinishCommand(BuildResult::CommandCompleted& result,
     bool node_cleaned = false;
     record_mtime = edge->command_start_time_;
 
-    // restat and generator rules must restat the outputs after the build
-    // has finished. if record_mtime == 0, then there was an error while
-    // attempting to touch/stat the temp file when the edge started and
-    // we should fall back to recording the outputs' current mtime in the
-    // log.
     if (record_mtime == 0 || restat || generator) {
       for (vector<Node*>::iterator o = edge->outputs_.begin();
            o != edge->outputs_.end(); ++o) {
@@ -953,16 +948,13 @@ bool Builder::FinishCommand(BuildResult::CommandCompleted& result,
         if (new_mtime > record_mtime)
           record_mtime = new_mtime;
         if ((*o)->mtime() == new_mtime && restat) {
-          // The rule command did not change the output.  Propagate the clean
-          // state through the build graph.
-          // Note that this also applies to nonexistent outputs (mtime == 0).
           if (!plan_.CleanNode(&scan_, *o, err))
             return false;
           node_cleaned = true;
         }
       }
     }
-    if (node_cleaned) {
+    if (!node_cleaned) {
       record_mtime = edge->command_start_time_;
     }
   }
