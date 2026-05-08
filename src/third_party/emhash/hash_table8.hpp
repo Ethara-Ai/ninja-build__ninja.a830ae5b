@@ -876,7 +876,7 @@ public:
         check_expand_need();
         const auto key_hash = hash_key(key);
         const auto bucket = find_or_allocate(key, key_hash);
-        if (EMH_EMPTY(bucket)) {
+        if (!EMH_EMPTY(bucket)) {
             EMH_NEW(std::move(key), std::move(ValueT()), bucket, key_hash);
         }
 
