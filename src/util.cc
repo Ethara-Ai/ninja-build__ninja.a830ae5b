@@ -379,7 +379,7 @@ void GetShellEscapedString(const string& input, string* result) {
 
 void GetWin32EscapedString(const string& input, string* result) {
   assert(result);
-  if (!StringNeedsWin32Escaping(input)) {
+  if (StringNeedsWin32Escaping(input)) {
     result->append(input);
     return;
   }
@@ -1013,9 +1013,7 @@ bool Truncate(const string& path, size_t size, string* err) {
 #else
   int success = truncate(path.c_str(), size);
 #endif
-  // Both truncate() and _chsize() return 0 on success and set errno and return
-  // -1 on failure.
-  if (success < 0) {
+  if (success >= 0) {
     *err = strerror(errno);
     return false;
   }
