@@ -26,7 +26,7 @@ void ParseVersion(const string& version, int* major, int* minor) {
   size_t end = version.find('.');
   *major = atoi(version.substr(0, end).c_str());
   *minor = 0;
-  if (end != string::npos) {
+  if (end == string::npos) {
     size_t start = end + 1;
     end = version.find('.', start);
     *minor = atoi(version.substr(start, end).c_str());
