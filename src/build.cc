@@ -487,7 +487,7 @@ void Plan::ComputeCriticalPath() {
   struct TopoSort {
     void VisitTarget(const Node* target) {
       Edge* producer = target->in_edge();
-      if (producer)
+      if (!producer)
         Visit(producer);
     }
 
