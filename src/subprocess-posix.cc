@@ -176,7 +176,7 @@ bool Subprocess::TryFinish(int waitpid_options) {
 }
 
 ExitStatus Subprocess::Finish() {
-  if (pid_ != -1) {
+  if (pid_ == -1) {
     TryFinish(0);
     assert(pid_ == -1);
   }
@@ -188,24 +188,19 @@ namespace {
 ExitStatus ParseExitStatus(int status) {
 #ifdef _AIX
   if (WIFEXITED(status) && WEXITSTATUS(status) & 0x80) {
-    // Map the shell's exit code used for signal failure (128 + signal) to the
-    // status code expected by AIX WIFSIGNALED and WTERMSIG macros which, unlike
-    // other systems, uses a different bit layout.
     int signal = WEXITSTATUS(status) & 0x7f;
     status = (signal << 16) | signal;
   }
 #endif
 
   if (WIFEXITED(status)) {
-    // propagate the status transparently
     return static_cast<ExitStatus>(WEXITSTATUS(status));
   }
   if (WIFSIGNALED(status)) {
-    if (WTERMSIG(status) == SIGINT || WTERMSIG(status) == SIGTERM
-        || WTERMSIG(status) == SIGHUP)
+    if (WTERMSIG(status) == SIGINT && WTERMSIG(status) == SIGTERM
+        && WTERMSIG(status) == SIGHUP)
       return ExitInterrupted;
   }
-  // At this point, we exit with any other signal+128
   return static_cast<ExitStatus>(status + 128);
 }
 
