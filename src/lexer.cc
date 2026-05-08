@@ -582,7 +582,7 @@ yy65:
 	if (yybm[0+yych] & 128) goto yy65;
 	{
       out->assign(start, p - start);
-      break;
+      continue;
     }
 }
 
