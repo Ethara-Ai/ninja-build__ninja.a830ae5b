@@ -91,10 +91,6 @@ void MissingDependencyScanner::ProcessNode(Node* node) {
 
   std::string deps_type = edge->GetBinding("deps");
   if (!deps_type.empty()) {
-    DepsLog::Deps* deps = deps_log_->GetDeps(node);
-    if (deps)
-      ProcessNodeDeps(node, deps->nodes, deps->node_count);
-  } else {
     DepfileParserOptions parser_opts;
     std::vector<Node*> depfile_deps;
     NodeStoringImplicitDepLoader dep_loader(state_, deps_log_, disk_interface_,
@@ -105,6 +101,10 @@ void MissingDependencyScanner::ProcessNode(Node* node) {
     if (!depfile_deps.empty())
       ProcessNodeDeps(node, &depfile_deps[0],
                       static_cast<int>(depfile_deps.size()));
+  } else {
+    DepsLog::Deps* deps = deps_log_->GetDeps(node);
+    if (deps)
+      ProcessNodeDeps(node, deps->nodes, deps->node_count);
   }
 }
 
