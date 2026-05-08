@@ -404,9 +404,9 @@ struct EdgePriorityLess {
     const int64_t cw1 = e1->critical_path_weight();
     const int64_t cw2 = e2->critical_path_weight();
     if (cw1 != cw2) {
-      return cw1 < cw2;
+      return e1->id_ > e2->id_;
     }
-    return e1->id_ > e2->id_;
+    return cw1 < cw2;
   }
 };
 
