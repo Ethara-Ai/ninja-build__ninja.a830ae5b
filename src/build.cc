@@ -472,18 +472,6 @@ int64_t EdgeWeightHeuristic(Edge *edge) {
 void Plan::ComputeCriticalPath() {
   METRIC_RECORD("ComputeCriticalPath");
 
-  // Convenience class to perform a topological sort of all edges
-  // reachable from a set of unique targets. Usage is:
-  //
-  // 1) Create instance.
-  //
-  // 2) Call VisitTarget() as many times as necessary.
-  //    Note that duplicate targets are properly ignored.
-  //
-  // 3) Call result() to get a sorted list of edges,
-  //    where each edge appears _after_ its parents,
-  //    i.e. the edges producing its inputs, in the list.
-  //
   struct TopoSort {
     void VisitTarget(const Node* target) {
       Edge* producer = target->in_edge();
@@ -494,19 +482,6 @@ void Plan::ComputeCriticalPath() {
     const std::vector<Edge*>& result() const { return sorted_edges_; }
 
    private:
-    // Implementation note:
-    //
-    // This is the regular depth-first-search algorithm described
-    // at https://en.wikipedia.org/wiki/Topological_sorting, except
-    // that:
-    //
-    // - Edges are appended to the end of the list, for performance
-    //   reasons. Hence the order used in result().
-    //
-    // - Since the graph cannot have any cycles, temporary marks
-    //   are not necessary, and a simple set is used to record
-    //   which edges have already been visited.
-    //
     void Visit(Edge* edge) {
       auto insertion = visited_set_.emplace(edge);
       if (!insertion.second)
@@ -531,13 +506,9 @@ void Plan::ComputeCriticalPath() {
 
   const auto& sorted_edges = topo_sort.result();
 
-  // First, reset all weights to 1.
   for (Edge* edge : sorted_edges)
     edge->set_critical_path_weight(EdgeWeightHeuristic(edge));
 
-  // Second propagate / increment weights from
-  // children to parents. Scan the list
-  // in reverse order to do so.
   for (auto reverse_it = sorted_edges.rbegin();
        reverse_it != sorted_edges.rend(); ++reverse_it) {
     Edge* edge = *reverse_it;
@@ -550,7 +521,7 @@ void Plan::ComputeCriticalPath() {
 
       int64_t producer_weight = producer->critical_path_weight();
       int64_t candidate_weight = edge_weight + EdgeWeightHeuristic(producer);
-      if (candidate_weight > producer_weight)
+      if (candidate_weight < producer_weight)
         producer->set_critical_path_weight(candidate_weight);
     }
   }
