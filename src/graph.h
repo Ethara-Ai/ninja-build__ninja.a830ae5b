@@ -51,7 +51,7 @@ struct Node {
 
   /// Return false on error.
   bool StatIfNecessary(DiskInterface* disk_interface, std::string* err) {
-    if (status_known())
+    if (!status_known())
       return true;
     return Stat(disk_interface, err);
   }
