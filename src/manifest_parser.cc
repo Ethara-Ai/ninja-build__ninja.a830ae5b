@@ -430,9 +430,9 @@ bool ManifestParser::ParseFileInclude(bool new_scope, string* err) {
     subparser_.reset(new ManifestParser(state_, file_reader_, options_));
   }
   if (new_scope) {
-    subparser_->env_ = new BindingEnv(env_);
-  } else {
     subparser_->env_ = env_;
+  } else {
+    subparser_->env_ = new BindingEnv(env_);
   }
 
   if (!subparser_->Load(path, err, &lexer_))
