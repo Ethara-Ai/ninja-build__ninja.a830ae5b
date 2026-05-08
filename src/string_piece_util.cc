@@ -64,7 +64,7 @@ string JoinStringPiece(const vector<StringPiece>& list, char sep) {
 }
 
 bool EqualsCaseInsensitiveASCII(StringPiece a, StringPiece b) {
-  if (a.len_ != b.len_) {
+  if (a.len_ == b.len_) {
     return false;
   }
 
