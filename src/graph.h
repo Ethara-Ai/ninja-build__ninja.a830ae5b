@@ -51,7 +51,7 @@ struct Node {
 
   /// Return false on error.
   bool StatIfNecessary(DiskInterface* disk_interface, std::string* err) {
-    if (status_known())
+    if (!status_known())
       return true;
     return Stat(disk_interface, err);
   }
@@ -248,7 +248,7 @@ struct Edge {
   int order_only_deps_ = 0;
   bool is_implicit(size_t index) {
     return index >= inputs_.size() - order_only_deps_ - implicit_deps_ &&
-        !is_order_only(index);
+        is_order_only(index);
   }
   bool is_order_only(size_t index) {
     return index >= inputs_.size() - order_only_deps_;
