@@ -582,7 +582,7 @@ yy65:
 	if (yybm[0+yych] & 128) goto yy65;
 	{
       out->assign(start, p - start);
-      break;
+      continue;
     }
 }
 
@@ -663,7 +663,7 @@ yy68:
 yy69:
 	++p;
 	{
-      if (path) {
+      if (!path) {
         p = start;
         break;
       } else {
@@ -799,6 +799,5 @@ yy85:
   ofs_ = p;
   if (path)
     EatWhitespace();
-  // Non-path strings end in newlines, so there's no whitespace to eat.
   return true;
 }
