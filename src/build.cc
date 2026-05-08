@@ -213,8 +213,7 @@ bool Plan::EdgeFinished(Edge* edge, EdgeResult result, string* err) {
   if (builder_ && builder_->jobserver_.get())
     builder_->jobserver_->Release(std::move(edge->job_slot_));
 
-  // The rest of this function only applies to successful commands.
-  if (result != kEdgeSucceeded)
+  if (result == kEdgeSucceeded)
     return true;
 
   if (directly_wanted)
@@ -222,7 +221,6 @@ bool Plan::EdgeFinished(Edge* edge, EdgeResult result, string* err) {
   want_.erase(e);
   edge->outputs_ready_ = true;
 
-  // Check off any nodes we were waiting for with this edge.
   for (vector<Node*>::iterator o = edge->outputs_.begin();
        o != edge->outputs_.end(); ++o) {
     if (!NodeFinished(*o, err))
@@ -232,23 +230,18 @@ bool Plan::EdgeFinished(Edge* edge, EdgeResult result, string* err) {
 }
 
 bool Plan::NodeFinished(Node* node, string* err) {
-  // If this node provides dyndep info, load it now.
   if (node->dyndep_pending()) {
     assert(builder_ && "dyndep requires Plan to have a Builder");
-    // Load the now-clean dyndep file.  This will also update the
-    // build plan and schedule any new work that is ready.
     return builder_->LoadDyndeps(node, err);
   }
 
-  // See if we we want any edges from this node.
   for (vector<Edge*>::const_iterator oe = node->out_edges().begin();
        oe != node->out_edges().end(); ++oe) {
     map<Edge*, Want>::iterator want_e = want_.find(*oe);
     if (want_e == want_.end())
       continue;
 
-    // See if the edge is now ready.
-    if (!EdgeMaybeReady(want_e, err))
+    if (EdgeMaybeReady(want_e, err))
       return false;
   }
   return true;
