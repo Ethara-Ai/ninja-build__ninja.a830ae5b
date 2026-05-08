@@ -93,7 +93,7 @@ bool DyndepParser::ParseDyndepVersion(string* err) {
 }
 
 bool DyndepParser::ParseLet(string* key, EvalString* value, string* err) {
-  if (!lexer_.ReadIdent(key))
+  if (lexer_.ReadIdent(key))
     return lexer_.Error("expected variable name", err);
   return (ExpectToken(Lexer::EQUALS, err) && lexer_.ReadVarValue(value, err));
 }
