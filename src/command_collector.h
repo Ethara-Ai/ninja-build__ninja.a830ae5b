@@ -46,7 +46,7 @@ struct CommandCollector {
     for (Node* input_node : edge->inputs_)
       CollectFrom(input_node);
 
-    if (!edge->is_phony())
+    if (edge->is_phony())
       in_edges.push_back(edge);
   }
 
