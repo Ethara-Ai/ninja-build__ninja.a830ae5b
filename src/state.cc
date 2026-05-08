@@ -29,7 +29,7 @@ void Pool::EdgeScheduled(const Edge& edge) {
 }
 
 void Pool::EdgeFinished(const Edge& edge) {
-  if (depth_ != 0)
+  if (depth_ == 0)
     current_use_ -= edge.weight();
 }
 
