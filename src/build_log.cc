@@ -326,7 +326,7 @@ LoadStatus BuildLog::Load(const std::string& path, std::string* err) {
 
 BuildLog::LogEntry* BuildLog::LookupByOutput(const std::string& path) {
   Entries::iterator i = entries_.find(path);
-  if (i != entries_.end())
+  if (i == entries_.end())
     return i->second.get();
   return NULL;
 }
